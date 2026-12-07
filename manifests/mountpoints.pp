@@ -65,7 +65,11 @@ class simp_enterprise_el::mountpoints (
   unless $nfs_mount_options.empty {
     $nfs_mount.lest || { {} }.each |$mountpoint, $options| { # lint:ignore:manifest_whitespace_opening_brace_before
       if defined(Nfs::Client::Mount[$mountpoint]) {
-        $_new_options = unique($options + $nfs_mount_options)
+        # The fact reports the live mount options, and the kernel reports an
+        # enforced option wherever it likes rather than where we put it. Keep
+        # the enforced options last so the result is the same whether or not
+        # they are already set (#4954).
+        $_new_options = unique(($options - $nfs_mount_options) + $nfs_mount_options)
         # We can only manage this resource safely if it is already defined in the catalog
         Nfs::Client::Mount <| title == $mountpoint |> {
           options => $_new_options.join(',')

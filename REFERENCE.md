@@ -1317,9 +1317,11 @@ Default value: `$facts.dig('simp_enterprise_el__ssh_host_files', 'ssh_host_key_f
 
 Data type: `Stdlib::Filemode`
 
-the mode for all /etc/ssh/ssh_host_*_key files
+the mode for all /etc/ssh/ssh_host_*_key files.
+sshd refuses a private key that its group can read unless that group is
+`ssh_keys`, so only allow group read if `ssh_host_key_group` is `ssh_keys`.
 
-Default value: `'u-x,g-wx,o-rwx'`
+Default value: `'u-x,go-rwx'`
 
 ##### <a name="-simp_enterprise_el--ssh_host_files--ssh_host_key_owner"></a>`ssh_host_key_owner`
 
